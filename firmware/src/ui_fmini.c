@@ -176,7 +176,7 @@ static void fmg_det_turn(uint32_t f, uint32_t role, int32_t s)
     uint8_t p[FG_SIZE];
     int32_t c;
     memcpy(p, fmini_patch[tr], FG_SIZE);
-    {   /* the acceleration for the cents: fmg_acc's multiplier m (2 slow .. 18 fast, times s) gives m*m/12 cents (at least 1):
+    {   /* the acceleration for the cents: fmg_acc's multiplier m (1 slow .. 18 fast, times s) gives m*m/12 cents (at least 1):
          * a slow detent is 1 cent (0.01), a fast turn about 25 cents a detent; at most 100 cents an event */
         int32_t a = fmg_acc(role, s, 1400), m = a < 0 ? -a : a, d = m * m / 12;
         if (d < 1)
@@ -223,22 +223,22 @@ static void fmg_glide_sync(void)
     }
 }
 
-/* FMini-1 (the app's own screen): speed-dependent steps. A slow turn is 2 values a detent (a 0..127 knob crosses its
- * range in ~64 detents), a faster one 3, 5, 8, 12, 18 by the time per detent, always in the turn's direction;
+/* FMini-1 (the app's own screen): speed-dependent steps. A slow turn is 1 value a detent (a 0..127 knob crosses its
+ * range in 127 detents), a faster one 3, 5, 8, 12, 18 by the time per detent, always in the turn's direction;
  * a reversal or a pause starts again slow. Names and switches are one step a detent. */
 static uint32_t fmg_tl[16];
 static int32_t fmg_acc(uint32_t role, int32_t s, int32_t range)
 {
     uint32_t now = fm1_ms, dt, a = (uint32_t)(s < 0 ? -s : s), last = fmg_tl[role & 15u];
-    int32_t m = 2;
+    int32_t m = 1;
     if (fmg_force_page < 0 || range <= 32 || !s)
         return s;
     dt = (now - (last & 0x7FFFFFFFu)) & 0x7FFFFFFFu;
     fmg_tl[role & 15u] = (now & 0x7FFFFFFFu) | (s > 0 ? 0x80000000u : 0u);
     if (!last || ((last >> 31) != (s > 0 ? 1u : 0u)) || dt > 150u)
-        return s * 2;
+        return s;                                       /* a new turn or a slow one: 1 value a detent */
     dt /= a;
-    m = dt >= 80u ? 2 : dt >= 50u ? 3 : dt >= 30u ? 5 : dt >= 18u ? 8 : dt >= 9u ? 12 : 18;
+    m = dt >= 80u ? 1 : dt >= 50u ? 3 : dt >= 30u ? 5 : dt >= 18u ? 8 : dt >= 9u ? 12 : 18;
     return s * m;
 }
 
