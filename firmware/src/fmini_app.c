@@ -3249,5 +3249,6 @@ static void fa_init(void)
     fa_track_preset();                                      /* the patch loaded at power-on: shown, no pop-up */
     fa_primed = 1;
     ui.force = 1;
+circuit_bridge_init();
 }
 #endif /* FELUCCA_FMINI_ONLY */
