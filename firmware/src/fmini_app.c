@@ -3157,7 +3157,8 @@ static void fa_input(void)
             fmg_force_page = (int8_t)fa_page;
             fmg_knob(k, s);
             fmg_cur[fa_page] = (uint8_t)k;                  /* the highlight follows the knob last turned */
-        }
+        }circuit_bridge_tick(fm1_ms, 120);
+
 }
 
 static void fa_leds(void)
