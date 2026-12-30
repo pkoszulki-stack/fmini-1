@@ -2747,7 +2747,7 @@ static void fa_smk_input(uint32_t pressed)
         fa_pp_until = fm1_ms + 1000u;                     /* the pop-up stays while they run */
     fm1_irq_off();
     hits = smk_pad_hits;
-    smk_pad_hits = 0;
+    circuit_bridge_pads(hits); smk_pad_hits = 0;
     fm1_irq_on();
     if (!hits || fa_gl || fa_sq || fa_sc)                 /* (the SEQ's pads show its steps: no action) */
         return;

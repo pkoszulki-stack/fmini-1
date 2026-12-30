@@ -51,7 +51,7 @@ def main(path):
     L += fe.svf_g()              # the trapezoidal SVF's g = tan(pi fc / FS), Q12
     # level: 0 = off, else dB = (v - 112) / 2  (112 = 0 dB, 127 = +7.5 dB)
     db = [None] + [(v - 112) / 2 for v in range(1, 128)]
-    L += arr("LEVEL_Q12", "uint16_t", [0] + [int(round(4096 * 10 ** (d / 20))) for d in db[1:]])
+    L += arr("LEVEL_Q12", "uint16_t", [0] + [int(round(1024 * 10 ** (d / 20))) for d in db[1:]])
     L += arr("LEVEL_DB_X10", "int16_t", [-999] + [int(round(d * 10)) for d in db[1:]])
     # per-sample exponential decay for drum voices: 5 ms .. 4 s to -60 dB, Q16
     dms = [5.0 * (800 ** (v / 127)) for v in range(128)]

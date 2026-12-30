@@ -51,14 +51,14 @@ START = 0.4
 
 def bend_path(points, step=0.02):
     """pitch bend events along breakpoints (t seconds, semitones); the range is +-2 (the factory's PITCH BEND 0),
-    so a semitone is 4096 steps around the centre 8192. Linear between the points, one event every `step` s."""
+    so a semitone is 1024 steps around the centre 8192. Linear between the points, one event every `step` s."""
     ev = []
     for (t0, s0), (t1, s1) in zip(points, points[1:]):
         n = max(1, int(round((t1 - t0) / step)))
         for i in range(n + 1):
             t = t0 + (t1 - t0) * i / n
             v = s0 + (s1 - s0) * i / n
-            ev.append([round(t, 4), "bend", max(0, min(16383, round(8192 + v * 4096)))])
+            ev.append([round(t, 4), "bend", max(0, min(16383, round(8192 + v * 1024)))])
     return ev
 
 

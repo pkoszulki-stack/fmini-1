@@ -1,3 +1,4 @@
+#define abs(x) ((x) < 0 ? -(x) : (x))
 #ifndef CIRCUIT_GROOVEBOX_H
 #define CIRCUIT_GROOVEBOX_H
 

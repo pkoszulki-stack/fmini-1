@@ -1,6 +1,4 @@
 #include "circuit_groovebox.h"
-#include <stdlib.h>
-#include <string.h>
 
 extern void FMini_BridgeNoteOn(uint8_t track, uint8_t note, uint8_t vel);
 extern void FMini_BridgeNoteOff(uint8_t track, uint8_t note);
@@ -12,7 +10,7 @@ static uint8_t selected_track = 0;
 static uint8_t selected_drum = 0;
 static bool is_playing = false;
 
-static uint8_t chain[CG_NUM_TRACKS][CG_MAX_CHAIN_LEN];
+static uint8_t cg_chain[CG_NUM_TRACKS][CG_MAX_CHAIN_LEN];
 static uint8_t chain_len[CG_NUM_TRACKS] = {1, 1, 1, 1};
 static uint8_t chain_idx[CG_NUM_TRACKS] = {0, 0, 0, 0};
 static uint8_t step_pos[CG_NUM_TRACKS]  = {0, 0, 0, 0};
@@ -51,7 +49,7 @@ void CG_SetPlaying(bool play) {
     is_playing = play;
     if (play) {
         for (int t = 0; t < CG_NUM_TRACKS; t++) {
-            uint8_t pat = chain[t][chain_idx[t]];
+            uint8_t pat = cg_chain[t][chain_idx[t]];
             step_pos[t] = proj.patterns[t][pat].start_step;
             tick_accum[t] = 0;
         }
@@ -99,7 +97,7 @@ int32_t CG_GetTrackGainQ15(uint8_t track_idx) {
 }
 
 static void CG_TriggerTrackStep(uint8_t t, uint8_t step) {
-    uint8_t pat = chain[t][chain_idx[t]];
+    uint8_t pat = cg_chain[t][chain_idx[t]];
     if (t < 3) {
         CG_SynthStep_t *st = &proj.patterns[t][pat].synth[step];
         for (int i = 0; i < CG_MAX_POLY; i++) {
@@ -121,7 +119,7 @@ void CG_OnTick24PPQN(void) {
     if (!is_playing) return;
 
     for (uint8_t t = 0; t < CG_NUM_TRACKS; t++) {
-        uint8_t pat_idx = chain[t][chain_idx[t]];
+        uint8_t pat_idx = cg_chain[t][chain_idx[t]];
         CG_Pattern_t *pat = &proj.patterns[t][pat_idx];
 
         if (tick_accum[t] == 0) {
@@ -153,11 +151,11 @@ void CG_OnPadDown(uint8_t pad_idx, uint8_t vel) {
         uint8_t p = pad_idx % 4;
         selected_track = t;
         if (held_pat_pads[t] == 0) {
-            chain[t][0] = p;
+            cg_chain[t][0] = p;
             chain_len[t] = 1;
             chain_idx[t] = 0;
         } else if (chain_len[t] < CG_MAX_CHAIN_LEN) {
-            chain[t][chain_len[t]++] = p;
+            cg_chain[t][chain_len[t]++] = p;
         }
         held_pat_pads[t] |= (1 << p);
     }
@@ -168,7 +166,7 @@ void CG_OnPadUp(uint8_t pad_idx) {
 
     if (current_view == CG_VIEW_STEP && held_pad == pad_idx && !pad_edited_by_key) {
         uint8_t t = selected_track;
-        uint8_t pat = chain[t][chain_idx[t]];
+        uint8_t pat = cg_chain[t][chain_idx[t]];
 
         if (t < 3) {
             CG_SynthStep_t *st = &proj.patterns[t][pat].synth[pad_idx];
@@ -209,7 +207,7 @@ void CG_OnKeyDown(uint8_t midi_note, uint8_t vel) {
     held_keys++;
 
     if (current_view == CG_VIEW_STEP && held_pad >= 0 && t < 3) {
-        uint8_t pat = chain[t][chain_idx[t]];
+        uint8_t pat = cg_chain[t][chain_idx[t]];
         CG_SynthStep_t *st = &proj.patterns[t][pat].synth[held_pad];
         if (!pad_edited_by_key) {
             memset(st->notes, 0, CG_MAX_POLY);
@@ -236,7 +234,7 @@ void CG_RenderPadLEDs(uint32_t led_rgb[16]) {
         uint32_t col = 0x000000;
         if (current_view == CG_VIEW_STEP) {
             uint8_t t = selected_track;
-            uint8_t pat = chain[t][chain_idx[t]];
+            uint8_t pat = cg_chain[t][chain_idx[t]];
             bool active = (t < 3)
                 ? (proj.patterns[t][pat].synth[i].notes[0] > 0)
                 : ((proj.patterns[3][pat].drum[i].drum_mask & (1 << selected_drum)) != 0);
@@ -245,7 +243,7 @@ void CG_RenderPadLEDs(uint32_t led_rgb[16]) {
         } else if (current_view == CG_VIEW_PATTERNS) {
             uint8_t t = i / 4;
             uint8_t p = i % 4;
-            col = (chain[t][chain_idx[t]] == p) ? TRACK_COLORS[t] : 0x111111;
+            col = (cg_chain[t][chain_idx[t]] == p) ? TRACK_COLORS[t] : 0x111111;
         }
         led_rgb[i] = col;
     }

@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE))
 import fmini_filter as F  # noqa: E402
 
 FS = 44100.0
-KMAX_OLD = 18400 / 4096.0
+KMAX_OLD = 18400 / 1024.0
 
 
 def old_cutoff_hz(v):

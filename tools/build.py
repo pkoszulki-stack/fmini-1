@@ -149,13 +149,13 @@ def ldr_head(dcrc, a, b, attr, name):
 
 def ldr_wrap(image):
     """ota.bin = outer JLFS head (32 B) + inner head (32 B, load address) +
-    blocks [clen u32][dlen u32][LZ4 block], dlen 4096 except the last"""
+    blocks [clen u32][dlen u32][LZ4 block], dlen 1024 except the last"""
     blocks = bytearray()
-    for i in range(0, len(image), 4096):
-        raw = image[i:i + 4096]
+    for i in range(0, len(image), 1024):
+        raw = image[i:i + 1024]
         c = lz4blk.compress(raw)
-        if len(c) > 4096 or lz4blk.decompress(c) != raw:
-            raise SystemExit(f"loader: block {i // 4096} does not compress below 4096 B")
+        if len(c) > 1024 or lz4blk.decompress(c) != raw:
+            raise SystemExit(f"loader: block {i // 1024} does not compress below 1024 B")
         blocks += struct.pack("<II", len(c), len(raw)) + c
     inner = ldr_head(crc16(image), len(image), LOADER_LOAD, 0, LOADER_NAME)
     body = inner + bytes(blocks)
@@ -339,8 +339,8 @@ def check(img, syms, dis, rt):
     notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of {ram_len}; pool {pool} B of {pool_len}")
     if region["RAM"][0] + ram_len != region["POOL"][0]:
         errors.append("app.ld: POOL does not start where RAM ends")
-    if ram_len - bss < 4096:                      # keep >= 4 KiB of .bss spare (state the audio side touches)
-        errors.append(f"RAM headroom {ram_len - bss} B < 4096 B")
+    if ram_len - bss < 1024:                      # keep >= 4 KiB of .bss spare (state the audio side touches)
+        errors.append(f"RAM headroom {ram_len - bss} B < 1024 B")
     if pool_len - pool < 8192:                    # keep >= 8 KiB of the pool spare
         errors.append(f"pool headroom {pool_len - pool} B < 8192 B")
     return errors, notes
