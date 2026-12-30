@@ -151,6 +151,9 @@
 #include "fmini_rec.c"           /* FMini-1 preset records: tagged blocks (1.14.0) */
 #include "fmini_bank.c"          /* FMini-1 256-slot preset bank: factory / INIT records, the RAM name list (1.14.0) */
 #include "project.c"
+#include "circuit_groovebox.c"
+#include "circuit_bridge.c"
+
 #if FELUCCA_OTA
 #include "ota.c"
 #include "ota_hw.c"
